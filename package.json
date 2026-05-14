@@ -1,0 +1,13 @@
+{
+  "name": "permit-review-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "토지 정보 조회 및 건축 인허가 자동 판단 PWA",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

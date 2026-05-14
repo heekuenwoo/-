@@ -1,0 +1,50 @@
+{
+  "_comment": "주차장법 시행령 [별표 1] (개정 2019.3.12) — 도시지역에서만 적용. 비도시지역 면제.",
+  "_rule": "비고 6: 소수점 이하 0.5 이상은 1로 올림. 총 산정 1대 미만이면 0대.",
+
+  "단독주택": {
+    "category": "표4 단독주택",
+    "type": "house",
+    "smallExemptMax": 50,
+    "smallUnitArea": 100,
+    "tier1Max": 150,
+    "tier1Spaces": 1,
+    "tier2Per": 100,
+    "tier2BaseArea": 150,
+    "tier2Base": 1
+  },
+  "통나무주택": {
+    "category": "표4 단독주택",
+    "type": "house",
+    "smallExemptMax": 50,
+    "smallUnitArea": 100,
+    "tier1Max": 150,
+    "tier1Spaces": 1,
+    "tier2Per": 100,
+    "tier2BaseArea": 150,
+    "tier2Base": 1
+  },
+
+  "다가구주택": {
+    "category": "표5 공동주택",
+    "type": "special",
+    "note": "「주택건설기준 등에 관한 규정」 제27조 — 전용면적 기준 별도 산정 (가구당 1대 등)"
+  },
+  "다세대주택": {
+    "category": "표5 공동주택",
+    "type": "special",
+    "note": "「주택건설기준 등에 관한 규정」 제27조 — 전용면적 기준 별도 산정"
+  },
+
+  "근린생활시설":          { "category": "표3 제2종 근린생활", "type": "ratio", "per": 200 },
+  "업무시설":              { "category": "표2 업무시설(오피스텔 제외)", "type": "ratio", "per": 150 },
+  "노유자시설":            { "category": "표10 그 밖의 건축물", "type": "ratio", "per": 300 },
+  "공장":                  { "category": "표7 공장(아파트형 제외)", "type": "ratio", "per": 350 },
+  "작업장":                { "category": "표7 공장 준용", "type": "ratio", "per": 350 },
+  "창고":                  { "category": "표8 창고시설", "type": "ratio", "per": 400 },
+  "저장고":                { "category": "표8 창고시설 준용", "type": "ratio", "per": 400 },
+  "위험물저장및처리시설":  { "category": "표10 그 밖의 건축물", "type": "ratio", "per": 300 },
+
+  "축사":   { "category": "비고1다 동·식물 관련 시설 (주차 면제)", "type": "exempt" },
+  "퇴비사": { "category": "비고1다 동·식물 관련 시설 (주차 면제)", "type": "exempt" }
+}

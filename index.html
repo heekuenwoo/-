@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="토지 정보 조회 및 건축 인허가 자동 판단" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="stylesheet" href="/css/popup.css" />
+  <title>인허가검토</title>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="title">인허가검토</h1>
+      <div class="header-actions">
+        <button id="themeBtn" class="icon-btn" title="테마 전환">🌙</button>
+        <button id="historyBtn" class="icon-btn" title="이력 보기">📜</button>
+      </div>
+    </header>
+
+    <!-- 이력 패널 -->
+    <div id="historyPanel" class="history-section hidden">
+      <div class="history-header">
+        <span>📜 검색 이력</span>
+        <button id="historyClear" class="history-clear">전체 삭제</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </div>
+
+    <!-- 주소 검색 -->
+    <div class="search-section">
+      <div class="row">
+        <input type="text" id="addressInput" class="input" placeholder="주소를 입력하세요 (도로명/지번)" />
+        <button id="searchBtn" class="btn">검색</button>
+      </div>
+    </div>
+
+    <!-- 상태 메시지 -->
+    <div id="statusMsg" class="status-msg hidden"></div>
+
+    <!-- 주소 검색 결과 목록 -->
+    <ul id="resultList" class="result-list hidden"></ul>
+
+    <!-- 토지 정보 결과 -->
+    <div id="resultPanel" class="result-panel hidden">
+
+      <!-- 필지 목록 (복수 필지 합산용) -->
+      <div id="parcelListSection" class="section">
+        <div class="section-title">
+          <span id="parcelListTitle">필지 목록</span>
+        </div>
+        <ul id="parcelList" class="parcel-list"></ul>
+        <div class="parcel-actions">
+          <button id="addParcelBtn" class="btn btn-sm btn-outline">+ 필지 추가</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">기본 정보</div>
+        <table class="info-table">
+          <tr><th>도로명</th><td id="r-road">-</td></tr>
+          <tr><th>지번</th><td id="r-parcel">-</td></tr>
+          <tr><th>지목</th><td id="r-jimok">-</td></tr>
+          <tr><th>면적</th><td id="r-area">-</td></tr>
+          <tr><th>공시지가</th><td id="r-pblntf">-</td></tr>
+          <tr><th>토지이용</th><td id="r-laduse">-</td></tr>
+          <tr><th>접도</th><td id="r-roadside">-</td></tr>
+          <tr><th>기준일자</th><td id="r-basedate">-</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <div class="section-title">국계법 용도지역</div>
+        <table class="info-table">
+          <tr><th>용도지역</th><td id="r-zoning">-</td></tr>
+          <tr><th>도시/비도시</th><td id="r-urban">-</td></tr>
+          <tr>
+            <th>법정 건폐율</th>
+            <td>
+              <span id="r-bcr">-</span>
+              <span class="max-info" id="r-max-bld-inline"></span>
+            </td>
+          </tr>
+          <tr>
+            <th>법정 용적률</th>
+            <td>
+              <span id="r-far">-</span>
+              <span class="max-info" id="r-max-flr-inline"></span>
+            </td>
+          </tr>
+        </table>
+        <p class="hint">※ 국토계획법 시행령 기준 상한값. 조례에 따라 다를 수 있습니다.</p>
+      </div>
+
+      <!-- 건축 검토 입력 -->
+      <div class="section">
+        <div class="section-title">건축 검토</div>
+        <div class="judge-form">
+          <div class="form-row">
+            <label class="form-label">행위</label>
+            <select id="actSelect" class="input">
+              <option value="신축">신축</option>
+              <option value="증축">증축</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">용도</label>
+            <select id="usageSelect" class="input"></select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">구조</label>
+            <select id="structureSelect" class="input"></select>
+          </div>
+
+          <!-- 신축 입력 -->
+          <div id="newBuildForm" class="form-group">
+            <div class="form-row">
+              <label class="form-label">건축면적</label>
+              <input type="number" id="newBldArea" class="input" placeholder="㎡" min="0" step="0.01" />
+            </div>
+            <div class="form-row">
+              <label class="form-label">연면적</label>
+              <input type="number" id="newFloorArea" class="input" placeholder="㎡" min="0" step="0.01" />
+            </div>
+          </div>
+
+          <!-- 증축 입력 -->
+          <div id="extendBuildForm" class="form-group hidden">
+            <div class="form-divider">기존 건축물</div>
+            <div class="form-row">
+              <label class="form-label">건축면적</label>
+              <input type="number" id="existBldArea" class="input" placeholder="㎡" min="0" step="0.01" />
+            </div>
+            <div class="form-row">
+              <label class="form-label">연면적</label>
+              <input type="number" id="existFloorArea" class="input" placeholder="㎡" min="0" step="0.01" />
+            </div>
+            <div class="form-divider">증축분</div>
+            <div class="form-row">
+              <label class="form-label">건축면적</label>
+              <input type="number" id="extBldArea" class="input" placeholder="㎡" min="0" step="0.01" />
+            </div>
+            <div class="form-row">
+              <label class="form-label">연면적</label>
+              <input type="number" id="extFloorArea" class="input" placeholder="㎡" min="0" step="0.01" />
+            </div>
+          </div>
+
+          <button id="judgeBtn" class="btn">검토하기</button>
+        </div>
+        <div id="judgeResult" class="judge-result hidden"></div>
+      </div>
+
+      <div class="link-buttons">
+        <button id="goEumBtn" class="btn btn-outline">토지이음</button>
+        <button id="goNaverBtn" class="btn btn-outline">네이버지도</button>
+        <button id="goHeritageBtn" class="btn btn-outline">국가유산GIS</button>
+      </div>
+
+      <div class="link-buttons">
+        <button id="exportBtn" class="btn">📋 CSV 내보내기</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("SW 등록 실패:", e));
+      });
+    }
+  </script>
+</body>
+
+</html>
